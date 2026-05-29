@@ -1,4 +1,4 @@
-# Well-Oiled PostgreSQL Analytics Warehouse
+# PostgreSQL Finance & Workforce Analytics Warehouse
 
 Portfolio project demonstrating how PostgreSQL can be used to build a practical finance and people-operations analytics warehouse from raw business files.
 

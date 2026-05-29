@@ -1,0 +1,77 @@
+Logical data model (plain English)
+
+Think of this like a mini data warehouse:
+
+1) Employee dimension (Payroll “who”)
+
+analytics.budget_master_clean
+
+One row per employee (mostly)
+
+Primary key: employee_id = email
+
+Contains “employee attributes”: team, role, employment_type, base_salary_annual, benefits_rate, dates
+
+This is your DIM_EMPLOYEE.
+
+2) Commission fact table (Commission “what happened”)
+
+commission_2025
+
+Many rows per employee (monthly transactions)
+
+Contains: month, amount, role_code, role_group, employee_name (messy text)
+
+This is your FACT_COMMISSION (but missing the employee_id key).
+
+3) Bridge table (Governance “how to match”)
+
+analytics.employee_commission_name_map
+
+Maps commission_employee_name_raw → employee_id
+
+Used when the commission file has typos / alternate names
+
+This is your BRIDGE_NAME_TO_EMPLOYEE_ID.
+
+4) Enriched fact view (Commission + Employee)
+
+analytics.commission_2025_joined_payroll
+
+Starts from commission_2025
+
+Tries to assign employee_id using:
+
+override map (best)
+
+normalized name match
+
+Adds employee attributes from payroll when matched
+
+Flags join_status + match_method
+
+This is your FACT_COMMISSION_ENRICHED.
+
+5) Aggregations (reporting layer)
+
+analytics.commission_2025_summary_monthly
+Company-wide by month totals + matched/unmatched audit.
+
+analytics.commission_2025_summary_employee_monthly
+Employee-month totals for drilldowns.
+
+These are your MARTS / reporting views.
+
+Step 3 — Add commission into total cost summary (clean + pro)
+
+You already have a “unified cost” concept (10_unified_cost_view.sql, 11_total_cost_summary.sql). Step 3 should not mutate those; we’ll create a new versioned view that plugs commission in.
+
+Key design decision (I’m choosing the safest default)
+
+We’ll output both:
+
+commission_total_all (all commission dollars, even unmatched)
+
+commission_total_matched (only employees that map to payroll)
+
+So leadership can choose what they trust, and you can reconcile.

@@ -1,0 +1,24 @@
+.DS_Store
+*.session.sql
+*.code-workspace
+
+# Local/editor state
+.claude/
+.vscode/
+AI-SOCIAL-MEDIA-MANAGER/
+
+# Source datasets can contain employee, payroll, commission, and vendor details.
+# Keep the SQL portfolio public while leaving raw data private.
+data/
+*.csv
+*.xlsx
+*.xls
+*.pdf
+*.docx
+*.zip
+
+# Generated/runtime artifacts
+__pycache__/
+*.pyc
+.env
+.env.*
